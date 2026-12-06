@@ -1,5 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { RefreshCw } from "lucide-react";
 import { Header } from "../../components/Header";
+import { Footer } from "../../components/Footer";
+import { PageHero } from "../../components/PageHero";
 import { ReservaAlert } from "../../components/ReservaAlert";
 import { ProductBox } from "../../components/ProductBox";
 import CarrinhoModal from "../../components/CarrinhoModal";
@@ -12,6 +15,12 @@ const CATEGORIES = [
   { id: "SOBREMESA", label: "Sobremesas" },
 ];
 
+// Soma em centavos para não aparecer "R$ 116.69999999" (issue #28)
+const calcularTotal = (itens) =>
+  itens.reduce((totalEmCentavos, item) => totalEmCentavos + Math.round(Number(item.preco) * 100) * item.qtd, 0) / 100;
+
+const estaLogado = () => Boolean(localStorage.getItem("@Restaurante:token"));
+
 export const Cardapio = () => {
   // Reservas futuras e confirmadas do cliente (o pedido antecipado vai para uma delas)
   const [reservas, setReservas] = useState([]);
@@ -19,82 +28,64 @@ export const Cardapio = () => {
   const [categorySelected, setCategorySelected] = useState("todos");
   const [cardapioItems, setCardapioItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [erroCardapio, setErroCardapio] = useState(false);
+  const [logado, setLogado] = useState(estaLogado);
 
-  const [itensPedido, setItensPedido] = useState([[], 0]);
+  // Itens escolhidos: [{ id, nome, preco, qtd }]
+  const [itensPedido, setItensPedido] = useState([]);
+  const valorTotal = calcularTotal(itensPedido);
 
-  const receberPedido = (pedido) => {
-    const arrayItens = itensPedido[0];
-    let valorTotal = 0;
-
-    console.log(pedido);
-
-    const indexExistente = arrayItens.findIndex(
-      (item) => item.id === pedido.id,
-    );
-
-    if (indexExistente !== -1) {
-      pedido.qtd === 0
-        ? arrayItens.splice(indexExistente, 1)
-        : (arrayItens[indexExistente] = pedido);
-
-      console.log(arrayItens);
-    } else {
-      arrayItens.push(pedido);
-      console.log(arrayItens);
-    }
-
-    for (const item of arrayItens) {
-      valorTotal += Number((Number(item.preco) * Number(item.qtd)).toFixed(2));
-    }
-
-    setItensPedido([[...arrayItens], valorTotal]);
+  // Define a quantidade de um prato no pedido. Quantidade 0 tira o prato.
+  const definirQuantidade = (prato, qtd) => {
+    setItensPedido((atuais) => {
+      if (qtd <= 0) return atuais.filter((item) => item.id !== prato.id);
+      const existe = atuais.some((item) => item.id === prato.id);
+      return existe
+        ? atuais.map((item) => (item.id === prato.id ? { ...item, qtd } : item))
+        : [...atuais, { ...prato, qtd }];
+    });
   };
 
-  const alterarQtdItemPedido = (idItem, qtd) => {
-    const arrayItens = itensPedido[0];
-    let valorTotal = 0;
+  const receberPedido = (pedido) => definirQuantidade(pedido, pedido.qtd);
+  const alterarQtdItemPedido = (idItem, qtd) => definirQuantidade({ id: idItem }, qtd);
 
-    const item = arrayItens.find((item) => item.id == idItem);
-
-    item.qtd = qtd;
-
-    if(item.qtd === 0){
-      arrayItens.splice(arrayItens.findIndex((x) => x.id == idItem), 1)
-    }
-
-    console.log(arrayItens);
-
-    for (const item of arrayItens) {
-      valorTotal += Number((Number(item.preco) * Number(item.qtd)).toFixed(2));
-    }
-    setItensPedido([[...arrayItens], valorTotal]);
-  };
-
-  useEffect(() => {
+  // Só muda o estado quando a resposta chega (o "carregando" inicial já começa true)
+  const buscarCardapio = useCallback(() => {
     api
       .get("/cardapio")
       .then((res) => {
-        // Validação garantindo ARRAY
         if (Array.isArray(res.data)) {
           setCardapioItems(res.data);
-          console.log(res.data);
         } else {
-          console.error("Servidor retornou um formato inesperado:", res.data);
           setCardapioItems([]);
+          setErroCardapio(true);
         }
       })
-      .catch((err) => {
-        console.error("Erro ao carregar o cardápio via Axios:", err.message);
+      .catch(() => {
         setCardapioItems([]);
+        setErroCardapio(true);
       })
-      .finally(() => {
-        setLoading(false);
-      });
+      .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    buscarCardapio();
+  }, [buscarCardapio]);
+
+  const tentarDeNovo = () => {
+    setLoading(true);
+    setErroCardapio(false);
+    buscarCardapio();
+  };
 
   // Busca as reservas do cliente. Roda ao abrir a página e de novo quando ele faz login/logout.
   useEffect(() => {
     const carregarReservas = () => {
+      setLogado(estaLogado());
+      if (!estaLogado()) {
+        setReservas([]);
+        return;
+      }
       api
         .get("/reservas/minhas")
         .then((res) => {
@@ -104,7 +95,7 @@ export const Cardapio = () => {
             .sort((a, b) => new Date(a.data) - new Date(b.data)); // a mais próxima primeiro
           setReservas(proximas);
         })
-        .catch(() => setReservas([])); // ex: não está logado
+        .catch(() => setReservas([]));
     };
 
     carregarReservas();
@@ -113,122 +104,135 @@ export const Cardapio = () => {
   }, []);
 
   // Se o cliente não escolheu nenhuma, usa a reserva mais próxima
-  const reservaSelecionada =
-    reservas.find((reserva) => reserva.id === reservaSelecionadaId) || reservas[0];
+  const reservaSelecionada = reservas.find((reserva) => reserva.id === reservaSelecionadaId) || reservas[0];
 
   // Envia o pedido para o backend. Devolve true se deu certo (o carrinho usa isso para limpar as observações)
   const confirmarPedido = async (observacoes) => {
-    if (!reservaSelecionada) {
-      alert("Para fazer o pedido antecipado você precisa estar logado e ter uma reserva.");
-      return false;
-    }
+    if (!reservaSelecionada) return false;
 
     try {
       const res = await api.post("/pedidos", {
         reservationId: reservaSelecionada.id,
-        itens: itensPedido[0].map((item) => ({ menuItemId: item.id, quantidade: item.qtd })),
+        itens: itensPedido.map((item) => ({ menuItemId: item.id, quantidade: item.qtd })),
         observacoes,
       });
 
-      setItensPedido([[], 0]); // esvazia o carrinho
+      setItensPedido([]); // esvazia o carrinho
       alert(`Pedido #${res.data.pedido.id} confirmado! Ele estará pronto na sua reserva.`);
       return true;
     } catch (err) {
-      alert(err.response?.data?.error || "Erro ao confirmar o pedido.");
+      alert(err.response?.data?.error || "Não foi possível confirmar o pedido. Tente de novo.");
       return false;
     }
   };
 
-  // Garantindo ARRAY
-  const safeItems = Array.isArray(cardapioItems) ? cardapioItems : [];
-
   const filteredItems =
     categorySelected === "todos"
-      ? safeItems
-      : safeItems.filter((item) => item.category === categorySelected);
+      ? cardapioItems
+      : cardapioItems.filter((item) => item.category === categorySelected);
 
   return (
-    <div className="flex flex-col min-h-screen w-full bg-[#fff7ff]">
-      <Header qtdItens={itensPedido[0].length} valor={itensPedido[1]} />
-      <main className="flex flex-col">
-        <ReservaAlert
-          reservas={reservas}
-          reservaSelecionada={reservaSelecionada}
-          onTrocarReserva={setReservaSelecionadaId}
-        />
+    <div className="flex min-h-screen w-full flex-col bg-creme">
+      <Header qtdItens={itensPedido.length} valor={valorTotal} />
 
-        <div className="m-7">
-          <h1 className="font-['coolvetica'] text-4xl">Cardápio Antecipado</h1>
-          <p className="font-['coolvetica'] mt-3">
-            Escolha entre os deliciosos itens de nosso cardápio que são
-            preparados com todo o cuidado e carinho
-          </p>
-        </div>
+      <PageHero
+        titulo="Cardápio antecipado"
+        subtitulo="Escolha seus pratos agora e eles ficam prontos quando você chegar."
+        passoAtual="cardapio"
+      >
+        {logado && (
+          <ReservaAlert
+            reservas={reservas}
+            reservaSelecionada={reservaSelecionada}
+            onTrocarReserva={setReservaSelecionadaId}
+          />
+        )}
+      </PageHero>
 
-        {/* Abas de Categoria */}
-        <div className="m-7 border-b-2 border-[#C8C5CA]">
-          <ul className="flex flex-row gap-5 mb-2">
-            {CATEGORIES.map((cat) => (
-              <li
+      <main className="mx-auto w-full max-w-7xl flex-1 px-6 pb-16 pt-8">
+        {/* Abas de categoria */}
+        <div role="tablist" aria-label="Categorias" className="flex flex-wrap gap-2 border-b border-linha pb-4">
+          {CATEGORIES.map((cat) => {
+            const ativa = categorySelected === cat.id;
+            return (
+              <button
                 key={cat.id}
-                className={
-                  categorySelected === cat.id
-                    ? "font-['coolvetica'] justify-center text-white bg-[#303033] p-2 rounded cursor-pointer"
-                    : "font-['coolvetica'] justify-center p-2 rounded cursor-pointer"
-                }
+                role="tab"
+                aria-selected={ativa}
                 onClick={() => setCategorySelected(cat.id)}
+                className={`rounded-full px-4 py-2 transition-colors ${
+                  ativa ? "bg-carvao text-papel" : "bg-papel text-carvao hover:bg-pessego hover:text-tijolo"
+                }`}
               >
                 {cat.label}
-              </li>
-            ))}
-          </ul>
+              </button>
+            );
+          })}
         </div>
 
-        <div className="flex m-7 flex-row">
-          {/* Grade de Produtos */}
-          <div className=" flex max-w-[80%] flex-wrap gap-6 justify-start">
+        <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
+          {/* Grade de pratos */}
+          <section aria-label="Pratos" aria-busy={loading}>
             {loading ? (
-              <p className="font-['coolvetica']">Carregando cardápio...</p>
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-6">
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  <div key={n} className="h-96 animate-pulse rounded-xl bg-papel" />
+                ))}
+              </div>
+            ) : erroCardapio ? (
+              // Backend fora do ar: explica e deixa tentar de novo (issues #64, #65 e #77)
+              <div className="rounded-xl border border-linha bg-papel px-6 py-12 text-center">
+                <p className="text-2xl text-carvao">Não foi possível carregar o cardápio</p>
+                <p className="mx-auto mt-2 max-w-md text-texto-suave">
+                  O servidor não respondeu. Confira sua conexão e tente de novo em instantes.
+                </p>
+                <button
+                  onClick={tentarDeNovo}
+                  className="mt-6 inline-flex items-center gap-2 rounded-lg bg-tijolo px-5 py-2.5 text-papel transition-colors hover:bg-tijolo-escuro"
+                >
+                  <RefreshCw size={18} />
+                  Tentar de novo
+                </button>
+              </div>
             ) : filteredItems.length > 0 ? (
-              filteredItems.map((item) => {
-                const itemNoPedido = itensPedido[0].find(
-                  (i) => i.id === item.id,
-                );
-
-                const qtdAtual = itemNoPedido ? itemNoPedido.qtd : 0;
-
-                return (
-                  <ProductBox
-                    qtdAtual={qtdAtual}
-                    key={item.id}
-                    id={item.id}
-                    nome={item.title}
-                    descricao={item.description}
-                    preco={item.price}
-                    imagemUrl={item.imageUrl}
-                    enviarPedido={receberPedido}
-                  />
-                );
-              })
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-6">
+                {filteredItems.map((item) => {
+                  const itemNoPedido = itensPedido.find((i) => i.id === item.id);
+                  return (
+                    <ProductBox
+                      key={item.id}
+                      qtdAtual={itemNoPedido ? itemNoPedido.qtd : 0}
+                      id={item.id}
+                      nome={item.title}
+                      descricao={item.description}
+                      preco={item.price}
+                      imagemUrl={item.imageUrl}
+                      enviarPedido={receberPedido}
+                    />
+                  );
+                })}
+              </div>
             ) : (
-              <p className="font-['coolvetica'] text-gray-500">
-                Nenhum item nesta categoria.
-              </p>
+              <div className="rounded-xl border border-dashed border-linha px-6 py-12 text-center">
+                <p className="text-2xl text-carvao">Nenhum prato aqui por enquanto</p>
+                <p className="mt-2 text-texto-suave">Veja as outras categorias do cardápio.</p>
+              </div>
             )}
-          </div>
-          {loading ? null : (
-            <div>
-              <CarrinhoModal
-                qtd={itensPedido[0].length}
-                itens={itensPedido[0]}
-                valorTotal={itensPedido[1]}
-                atualizarPedido={alterarQtdItemPedido}
-                confirmarPedido={confirmarPedido}
-              ></CarrinhoModal>
-            </div>
-          )}
+          </section>
+
+          <CarrinhoModal
+            qtd={itensPedido.length}
+            itens={itensPedido}
+            valorTotal={valorTotal}
+            atualizarPedido={alterarQtdItemPedido}
+            confirmarPedido={confirmarPedido}
+            logado={logado}
+            temReserva={Boolean(reservaSelecionada)}
+          />
         </div>
       </main>
+
+      <Footer />
     </div>
   );
 };

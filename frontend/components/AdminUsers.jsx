@@ -50,10 +50,10 @@ export const AdminUsers = () => {
   };
 
   return (
-    <div className="flex flex-col min-h-screen w-full bg-[#fff7ff]">
+    <div className="flex flex-col min-h-screen w-full bg-creme">
       <Header />
-      <main className="m-7">
-        <h1 className="font-['coolvetica'] text-4xl mb-6">Gestão de Equipe</h1>
+      <main className="mx-auto w-full max-w-7xl flex-1 px-6 pb-16 pt-8">
+        <h1 className="text-4xl mb-6">Gestão de Equipe</h1>
 
         {/* Formulário para promover cliente cadastrado para EMPLOYEE */}
         <form onSubmit={handlePromote} className="flex gap-3 mb-6 max-w-lg">
@@ -63,11 +63,11 @@ export const AdminUsers = () => {
             placeholder="Digite o e-mail cadastrado do funcionário..."
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="flex-1 bg-white border border-gray-300 px-3 py-2 rounded font-serif"
+            className="flex-1 bg-papel border border-linha px-3 py-2 rounded"
           />
           <button
             type="submit"
-            className="bg-[#303033] text-white px-4 py-2 rounded font-['coolvetica'] cursor-pointer hover:opacity-90"
+            className="bg-carvao text-white px-4 py-2 rounded cursor-pointer hover:opacity-90"
           >
             Promover a Funcionário
           </button>
@@ -76,15 +76,15 @@ export const AdminUsers = () => {
         {loading ? (
           <p className="font-['coolvetica']">Carregando...</p>
         ) : (
-          <div className="bg-white shadow rounded-lg overflow-hidden">
+          <div className="bg-papel shadow rounded-lg overflow-hidden">
             <table className="w-full text-left border-collapse">
-              <thead className="bg-[#303033] text-white font-['coolvetica']">
+              <thead className="bg-carvao text-white">
                 <tr>
                   <th className="p-3">Nome</th>
                   <th className="p-3">Status</th>
                 </tr>
               </thead>
-              <tbody className="font-serif text-sm divide-y">
+              <tbody className="text-sm divide-y divide-linha">
                 {employees.map((emp) => (
                   <tr key={emp.id}>
                     <td className="p-3 font-bold">{emp.name}</td>
