@@ -18,15 +18,16 @@ export const getCardapio = async (req, res) => {
         description: data.description,
         price: data.price,
         category: data.category,
-        imageUrl: data.imageUrl || null, // Nulo por padrão enquanto não houver imagens no DB
+        imageUrl: data.imageUrl || null, // Sem foto, o front-end usa uma imagem padrão
       };
     });
 
     return res.json(formattedItems);
   } catch (error) {
     console.error('Erro ao buscar cardápio:', error);
-    // Em caso de falha, retorna array vazio mantendo o contrato com o front-end
-    return res.status(500).json([]);
+    // Devolve um erro de verdade para o front-end mostrar "não foi possível carregar"
+    // em vez de "nenhum item" (que parece um cardápio vazio)
+    return res.status(500).json({ error: 'Erro ao buscar cardápio.' });
   }
 };
 
@@ -48,7 +49,7 @@ export const getCardapioAdmin = async (req, res) => {
 //POST
 export const createCardapio = async (req, res) => {
   try {
-    const { title, description, price, category, available, ingredients } = req.body;
+    const { title, description, price, category, available, ingredients, imageUrl } = req.body;
 
     if (!title || price === undefined || !category) {
       return res.status(400).json({ error: 'Título, preço e categoria são obrigatórios.' });
@@ -59,6 +60,7 @@ export const createCardapio = async (req, res) => {
       description,
       price,
       category, // 'ENTRADA' | 'PRATO_PRINCIPAL' | 'SOBREMESA'
+      imageUrl: imageUrl || null,
       available: available !== undefined ? available : true,
     });
 
@@ -84,7 +86,7 @@ export const createCardapio = async (req, res) => {
 export const updateCardapio = async (req, res) => {
   try {
     const { id } = req.params;
-    const { title, description, price, category, available } = req.body;
+    const { title, description, price, category, available, imageUrl } = req.body;
 
     const prato = await MenuItem.findByPk(id);
     if (!prato) {
@@ -98,6 +100,8 @@ export const updateCardapio = async (req, res) => {
       price,
       category,
       available,
+      // String vazia apaga a foto; undefined mantém a atual
+      imageUrl: imageUrl === '' ? null : imageUrl,
     });
 
     return res.status(200).json(prato);

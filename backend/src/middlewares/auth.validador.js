@@ -1,20 +1,21 @@
-import { formatError } from "zod";
-
 export const validateBody = (schema) => (req, res, next) => {
-    const result = schema.safeParse(req.body);
+    const result = schema.safeParse(req.body ?? {});
 
-    if(!result.success) {
-        //abaixo formatando para deixar para front, usando func ZOD apenas a mensagem de erro
+    if (!result.success) {
+        // Mensagens por campo, ex: { password: ['A senha deve ter no mínimo 8 caracteres.'] }
         const formattedErrors = result.error.flatten().fieldErrors
 
-        console.log(formattedErrors)
+        // A primeira mensagem vai em `error`, que é o que o front-end mostra.
+        // Antes ia só "Dados inválidos." e o usuário não sabia o que corrigir (issues #50 e #76).
+        const primeiraMensagem = result.error.issues[0]?.message
 
         return res.status(400).json({
-            error: 'Dados inválidos.',
+            error: primeiraMensagem || 'Dados inválidos.',
             details: formattedErrors,
         });
     }
-    //no ZOD sempre retorna sucesss tru com um campo DATA, e quando false(falha) devolve error
+
+    // Com sucesso o Zod devolve os dados já validados (e com espaços removidos) em `data`
     req.body = result.data;
     next()
 }

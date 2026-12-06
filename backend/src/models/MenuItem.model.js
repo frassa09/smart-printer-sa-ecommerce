@@ -17,6 +17,11 @@ export const MenuItem = sequelize.define('MenuItem', {
     type: DataTypes.ENUM('ENTRADA', 'PRATO_PRINCIPAL', 'SOBREMESA'), 
     allowNull: false,
   },
+  // Foto do prato (URL). Sem foto, o front-end mostra uma imagem padrão.
+  imageUrl: {
+    type: DataTypes.STRING(1000),
+    allowNull: true,
+  },
   available: {
     type: DataTypes.BOOLEAN,
     defaultValue: true,

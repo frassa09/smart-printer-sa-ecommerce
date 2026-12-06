@@ -1,5 +1,5 @@
 // test-models.js
-import 'dotenv/config';
+import '../config/env.js';
 import sequelize from '../database/init.js'; 
 import { MenuItem, Product, MenuItemIngredient } from '../models/relations.js';
 

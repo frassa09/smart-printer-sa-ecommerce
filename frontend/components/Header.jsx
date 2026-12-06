@@ -1,30 +1,41 @@
-import { PaperBag, User, LogOut } from "lucide-react";
+import { ShoppingBag, User, LogOut } from "lucide-react";
 import { useState, useEffect } from "react";
+import { NavLink } from "react-router-dom";
 import { LoginModal } from "./LoginModal";
 import { CadastroModal } from "./CadastroModal";
 import { MinhasReservasDropdown } from "./MinhasReservasDropdown";
-import { Link } from "react-router-dom";
+import { Modal } from "./Modal";
+import { Logo } from "./Logo";
 import { formatarMoeda } from "../src/utils/formatarMoeda";
 
+// Lê o usuário logado do localStorage
+const lerUsuarioLogado = () => {
+  const storedUser = localStorage.getItem("@Restaurante:user");
+  return storedUser ? JSON.parse(storedUser) : null;
+};
+
+const estiloDoLink = ({ isActive }) =>
+  `rounded-full px-4 py-2 transition-colors ${
+    isActive ? "bg-pessego text-tijolo" : "text-carvao hover:bg-pessego/60 hover:text-tijolo"
+  }`;
+
 export const Header = ({ qtdItens = 0, valor = 0 }) => {
-  const [modalType, setModalType] = useState(null); // null, 'login' ou 'register'
-  const [user, setUser] = useState(null);
+  const [modalType, setModalType] = useState(null); // null, 'login', 'register' ou 'sair'
+  const [user, setUser] = useState(lerUsuarioLogado);
   const isApp = window.matchMedia("(display-mode: standalone)").matches;
 
-  
-  // Função para ler o usuário logado do localStorage
-  const loadUserSession = () => {
-    const storedUser = localStorage.getItem("@Restaurante:user");
-    setUser(storedUser ? JSON.parse(storedUser) : null);
-  };
-  
   useEffect(() => {
-    loadUserSession();
-    // Escuta o evento customizado disparado no login/logout
+    const loadUserSession = () => setUser(lerUsuarioLogado());
+    const abrirModalLogin = () => setModalType("login");
+    // auth-change: disparado no login/logout | abrir-login: pedido de outra tela
     window.addEventListener("auth-change", loadUserSession);
-    return () => window.removeEventListener("auth-change", loadUserSession);
+    window.addEventListener("abrir-login", abrirModalLogin);
+    return () => {
+      window.removeEventListener("auth-change", loadUserSession);
+      window.removeEventListener("abrir-login", abrirModalLogin);
+    };
   }, []);
-  
+
   // Se for PWA, não renderiza nada
   if (isApp) return null;
 
@@ -33,74 +44,70 @@ export const Header = ({ qtdItens = 0, valor = 0 }) => {
   const handleLogout = () => {
     localStorage.removeItem("@Restaurante:token");
     localStorage.removeItem("@Restaurante:user");
+    setModalType(null);
     window.dispatchEvent(new Event("auth-change")); // Atualiza o Header na hora
   };
 
   const closeModal = () => setModalType(null);
+
   return (
-    <div className="flex h-25 z-1000 sticky top-0 w-full items-center justify-between px-6 bg-amber-50 border-[#C8C5CA] border-b">
-      <div className="">
-        <img
-          src="/favicon.ico" 
-          alt="Logo Restaurante Legal" 
-          className="w-30 h-8 object-contain"
-        
-        />
-        <p className="font-['coolvetica']">Restaurante Legal</p>
-      </div>
-      <div>
-        <ul className="flex flex-row gap-5">
-          <Link className="font-['coolvetica']" to={"/"}>
-            1. Mesa e Data
-          </Link>
-          <Link className="font-['coolvetica']" to={"/cardapio"}>
-            2. Cardápio Antecipado
-          </Link>
+    <header className="relative z-[1000] lg:sticky lg:top-0 w-full border-b border-linha bg-papel/95 backdrop-blur-sm">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 py-4">
+        <Logo />
 
-          {/*  Link para ADMIN ou EMPLOYEE ativo gerenciarem pratos e preços */}
-          {canManageMenu && (
-            <Link
-              className="font-['coolvetica'] text-[#A23E18] font-bold"
-              to={"/cardapio/admin"}
-            >
-             3. Gerenciar Cardápio
-            </Link>
-          )}
+        <nav aria-label="Navegação principal">
+          <ul className="flex flex-wrap items-center gap-1">
+            <li>
+              <NavLink to="/" end className={estiloDoLink}>
+                Mesa e Data
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/cardapio" end className={estiloDoLink}>
+                Cardápio Antecipado
+              </NavLink>
+            </li>
+            {/* ADMIN ou EMPLOYEE ativo gerenciam pratos e preços */}
+            {canManageMenu && (
+              <li>
+                <NavLink to="/cardapio/admin" className={estiloDoLink}>
+                  Gerenciar Cardápio
+                </NavLink>
+              </li>
+            )}
+            {/* Exclusivo para ADMIN */}
+            {user?.role === "ADMIN" && (
+              <li>
+                <NavLink to="/employees" className={estiloDoLink}>
+                  Equipe
+                </NavLink>
+              </li>
+            )}
+          </ul>
+        </nav>
 
-          {/* Botão exclusivo para ADMIN */}
-          {user?.role === "ADMIN" && (
-            <Link
-              className="font-['coolvetica'] text-[#A23E18] font-bold"
-              to={"/employees"}
-            >
-              4. Equipe
-            </Link>
-          )}
-
-        </ul>
-      </div>
-      <div>
-        {/* Renderização condicional: se logado, mostra nome e sair; senão, o botão de login */}
         {user ? (
-          <div className="flex flex-row items-center gap-5">
-            <MinhasReservasDropdown></MinhasReservasDropdown>
-            <div className="flex flex-row gap-2 border bg-white p-1 rounded-md">
-              <PaperBag color="#A23E18"></PaperBag>
-              <code>
-                {qtdItens} itens - {formatarMoeda(valor)}
-              </code>
-            </div>
-            <div className="flex items-center gap-3 bg-white border border-gray-500 px-3 py 1 rounded-md shadow-sm">
-              {/* <div className="flex flex-col text-left"> */}
-              {/* <span className="font-serif text-xs text-gray-500">Olá,</span> */}
-              <span className="font-serif text-sm font-bold text-[#303033] truncate max-w-[30]">
+          <div className="flex flex-wrap items-center gap-3">
+            <MinhasReservasDropdown />
+
+            {qtdItens > 0 && (
+              <div className="flex items-center gap-2 rounded-full bg-pessego px-3 py-2 text-tijolo">
+                <ShoppingBag size={18} />
+                <code>
+                  {qtdItens} {qtdItens === 1 ? "item" : "itens"} · {formatarMoeda(valor)}
+                </code>
+              </div>
+            )}
+
+            <div className="flex items-center gap-1 rounded-full border border-linha bg-papel py-1 pl-4 pr-1">
+              <span className="max-w-40 truncate text-sm text-carvao" title={user.name}>
                 {user.name}
               </span>
-              {/* </div> */}
               <button
-                onClick={handleLogout}
-                className="text-red-500 hover:text-red-700 transition-colors p-1 cursor-pointer"
+                onClick={() => setModalType("sair")}
+                aria-label="Sair da conta"
                 title="Sair da conta"
+                className="rounded-full p-2 text-texto-suave transition-colors hover:bg-pessego hover:text-tijolo"
               >
                 <LogOut size={18} />
               </button>
@@ -109,15 +116,14 @@ export const Header = ({ qtdItens = 0, valor = 0 }) => {
         ) : (
           <button
             onClick={() => setModalType("login")}
-            className="bg-[#E46F45] p-1 rounded-xl cursor-pointer hover:opacity-90 transition-opacity"
-            title="Entrar ou Cadastrar"
+            className="flex items-center gap-2 rounded-full bg-tijolo px-5 py-2.5 text-papel transition-colors hover:bg-tijolo-escuro"
           >
-            <User color="white" />
+            <User size={18} />
+            Entrar ou cadastrar
           </button>
         )}
       </div>
 
-      {/* Modais acionados pelo estado */}
       <LoginModal
         isOpen={modalType === "login"}
         onClose={closeModal}
@@ -129,6 +135,28 @@ export const Header = ({ qtdItens = 0, valor = 0 }) => {
         onClose={closeModal}
         onSwitchToLogin={() => setModalType("login")}
       />
-    </div>
+
+      {/* Confirmação antes de sair (issue #52) */}
+      <Modal isOpen={modalType === "sair"} onClose={closeModal} titulo="Sair da conta">
+        <h2 className="pr-8 text-2xl text-carvao">Deseja sair da conta?</h2>
+        <p className="mt-2 text-texto-suave">
+          Os itens que você escolheu e ainda não confirmou serão perdidos.
+        </p>
+        <div className="mt-6 flex justify-end gap-3">
+          <button
+            onClick={closeModal}
+            className="rounded-lg border border-linha px-5 py-2.5 text-carvao transition-colors hover:bg-creme"
+          >
+            Não, continuar
+          </button>
+          <button
+            onClick={handleLogout}
+            className="rounded-lg bg-tijolo px-5 py-2.5 text-papel transition-colors hover:bg-tijolo-escuro"
+          >
+            Sim, sair
+          </button>
+        </div>
+      </Modal>
+    </header>
   );
 };

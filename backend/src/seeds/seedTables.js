@@ -1,12 +1,13 @@
-import "dotenv/config";
+import '../config/env.js';
+import { pathToFileURL } from "node:url";
+import { Op } from "sequelize";
 import sequelize from "../database/init.js";
 import Table from "../models/Table.model.js";
 import { createTableData } from "./tableData.js";
-import { Op } from "sequelize";
 
-const seedTables = async () => {
-  await sequelize.sync();
-
+// Cria as mesas do restaurante. Pode ser chamado pelo server.js (seed automático)
+// ou pelo terminal (npm run seed:tables).
+export const seedTables = async () => {
   const TABLES = createTableData();
 
   for (const table of TABLES) {
@@ -16,17 +17,24 @@ const seedTables = async () => {
     });
   }
 
-  Table.destroy({
+  await Table.destroy({
     where: { number: { [Op.gt]: TABLES[TABLES.length - 1].number } },
   });
 
-  console.log("Seed de Tables concluído");
+  return TABLES.length;
 };
 
-seedTables()
-  .catch((e) => {
-    console.error(`Erro no seed de Tables: ${e.message}`);
-  })
-  .finally(() => {
-    sequelize.close();
-  });
+const executadoPeloTerminal =
+  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (executadoPeloTerminal) {
+  sequelize
+    .sync()
+    .then(seedTables)
+    .then((total) => console.log(`✅ Seed de mesas concluído (${total} mesas).`))
+    .catch((e) => {
+      console.error(`❌ Erro no seed de mesas: ${e.message}`);
+      process.exitCode = 1;
+    })
+    .finally(() => sequelize.close());
+}

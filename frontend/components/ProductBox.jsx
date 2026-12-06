@@ -1,73 +1,78 @@
-import { Minus, Plus } from "lucide-react";
-import { useRef, useState } from "react";
+import { Minus, Plus, UtensilsCrossed } from "lucide-react";
+import { useState } from "react";
+import { formatarMoeda } from "../src/utils/formatarMoeda";
 
-// Imagem padrão genérica para pratos sem foto cadastrada
-const DEFAULT_IMAGE =
-  "https://media.istockphoto.com/id/1980276924/vector/no-photo-thumbnail-graphic-element-no-found-or-available-image-in-the-gallery-or-album-flat.jpg?s=612x612&w=0&k=20&c=ZBE3NqfzIeHGDPkyvulUw14SaWfDj2rZtyiKv3toItk=";
+// Cartão de um prato do cardápio
+export const ProductBox = ({ qtdAtual, id, nome, descricao, preco, imagemUrl, enviarPedido }) => {
+  // Se a foto não existir ou falhar, mostra um fundo com ícone em vez de imagem quebrada
+  const [fotoFalhou, setFotoFalhou] = useState(false);
+  const temFoto = imagemUrl && !fotoFalhou;
 
-export const ProductBox = ({
-  qtdAtual,
-  id,
-  nome,
-  descricao,
-  preco,
-  imagemUrl,
-  enviarPedido,
-}) => {
   const atualizarPedido = (qtd) => {
-    enviarPedido({
-      id: id,
-      nome: nome,
-      preco: preco,
-      qtd,
-    });
+    enviarPedido({ id, nome, preco, qtd });
   };
 
   return (
-    <div className="flex flex-col h-auto max-h-200 w-80 border-2 border-gray-400 hover:border-[#A23E18] bg-white transition-colors duration-300">
-      <img
-        className="max-h-45 object-cover w-full"
-        src={imagemUrl || DEFAULT_IMAGE}
-        alt={nome || "Prato"}
-        onError={(e) => {
-          // Se a imagem falhar ao carregar no futuro, substitui pela padrão
-          e.target.src = DEFAULT_IMAGE;
-        }}
-      />
-      <div className="flex flex-col flex-1 justify-between p-4">
+    <article
+      className={`flex flex-col overflow-hidden rounded-xl border bg-papel transition-[border-color,box-shadow] duration-200 hover:shadow-[0_10px_24px_-14px_rgba(42,36,32,0.35)] ${
+        qtdAtual > 0 ? "border-tijolo" : "border-linha hover:border-pessego-forte"
+      }`}
+    >
+      <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-pessego">
+        {temFoto ? (
+          <img
+            className="absolute inset-0 h-full w-full object-cover"
+            src={imagemUrl}
+            alt={nome}
+            loading="lazy"
+            onError={() => setFotoFalhou(true)}
+          />
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center text-tijolo/50">
+            <UtensilsCrossed size={44} strokeWidth={1.5} aria-hidden="true" />
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col justify-between gap-5 p-5">
         <div>
-          <div className="flex flex-row justify-between items-start font-coolvetica">
-            <p className="text-2xl font-bold leading-tight">{nome}</p>
-            <p className="text-xl ml-2 whitespace-nowrap">
-              <code>R$ {Number(preco || 0).toFixed(2)}</code>
-            </p>
+          <div className="flex items-start justify-between gap-3">
+            <h3 className="text-xl leading-tight text-carvao text-balance">{nome}</h3>
+            <code className="shrink-0 whitespace-nowrap text-lg text-tijolo">{formatarMoeda(preco)}</code>
           </div>
-          <div className="font-coolvetica mt-3 text-sm text-gray-600">
-            <p>{descricao}</p>
-          </div>
+          {descricao && <p className="mt-2 text-sm leading-relaxed text-texto-suave">{descricao}</p>}
         </div>
 
         {qtdAtual > 0 ? (
-          <div className="flex w-full border border-[#C8C5CA] self-center flex-row py-3 justify-between px-3 mt-5">
-            <button onClick={() => atualizarPedido(qtdAtual - 1)}>
-              <Minus className="hover:text-[#A23E18] cursor-pointer transition-colors duration-200" />
+          <div className="flex items-center justify-between rounded-lg bg-pessego p-1">
+            <button
+              onClick={() => atualizarPedido(qtdAtual - 1)}
+              aria-label={`Tirar uma porção de ${nome}`}
+              className="rounded-md p-2 text-tijolo transition-colors hover:bg-papel"
+            >
+              <Minus size={20} />
             </button>
-
-            <p className="font-coolvetica">{qtdAtual} porções</p>
-            <button onClick={() => atualizarPedido(qtdAtual + 1)}>
-              <Plus className="hover:text-[#A23E18] cursor-pointer transition-colors duration-200" />
+            <code className="text-carvao">
+              {qtdAtual} {qtdAtual === 1 ? "porção" : "porções"}
+            </code>
+            <button
+              onClick={() => atualizarPedido(qtdAtual + 1)}
+              aria-label={`Adicionar uma porção de ${nome}`}
+              className="rounded-md p-2 text-tijolo transition-colors hover:bg-papel"
+            >
+              <Plus size={20} />
             </button>
           </div>
         ) : (
           <button
-            onClick={() => atualizarPedido(qtdAtual + 1)}
-            className="flex w-full gap-2 border border-[#C8C5CA] hover:border-[#A23E18] transition-colors duration-300 self-center flex-row justify-center py-3 mt-5 cursor-pointer"
+            onClick={() => atualizarPedido(1)}
+            className="flex items-center justify-center gap-2 rounded-lg border border-linha py-2.5 text-carvao transition-colors hover:border-tijolo hover:bg-pessego hover:text-tijolo"
           >
-            <Plus />
-            <p className="font-coolvetica">Adicionar ao Pedido</p>
+            <Plus size={18} />
+            Adicionar ao pedido
           </button>
         )}
       </div>
-    </div>
+    </article>
   );
 };

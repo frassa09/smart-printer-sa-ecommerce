@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { CalendarDays, Check, Clock } from "lucide-react";
 import { api } from "../src/services/api";
-import { formatarDataISO, formatarDataPorExtenso } from "../src/utils/formatarData";
+import { formatarDataISO } from "../src/utils/formatarData";
 
 // Dias em que o restaurante abre. "somarDias" é quantos dias depois da sexta ele cai.
 const DIAS_ABERTOS = [
@@ -48,130 +48,101 @@ export const Calendario = ({ diaSelecionado, onSelecionarDia }) => {
   const diasAbertos = dias.filter((dia) => !dia.passou && vagas[dia.data] > 0).length;
 
   return (
-    <div className="flex flex-col bg-white min-w-[65%] shadow-xl p-6 h-fit">
+    <section aria-label="Escolha do dia" className="rounded-xl border border-linha bg-papel p-6">
       {/* Título + botões para trocar de fim de semana */}
-      <div className="flex flex-row justify-between items-start">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="font-coolvetica text-2xl">Selecione o Dia do Fim de Semana</h2>
-          <p className="font-coolvetica text-sm text-gray-500">
-            Atendimento exclusivo e vagas limitadas de Sexta a Domingo
+          <h2 className="text-2xl text-carvao">Escolha o dia</h2>
+          <p className="mt-1 flex items-center gap-2 text-sm text-texto-suave">
+            <CalendarDays size={15} className="text-tijolo" />
+            {semanaSelecionada === 0 ? "Este fim de semana" : "Próximo fim de semana"} · {dias[0].mesAno} ·{" "}
+            {diasAbertos} {diasAbertos === 1 ? "dia aberto" : "dias abertos"}
           </p>
         </div>
-        <div className="flex flex-row border border-[#C8C5CA] font-mono text-sm">
+        <div role="group" aria-label="Fim de semana" className="flex rounded-full bg-creme p-1 text-sm">
           {[0, 1].map((semana) => {
             const diasDoBotao = semana === semanaSelecionada ? dias : diasDaOutraSemana;
+            const ativo = semanaSelecionada === semana;
             return (
               <button
                 key={semana}
+                aria-pressed={ativo}
                 onClick={() => setSemanaSelecionada(semana)}
-                className={
-                  semanaSelecionada === semana
-                    ? "px-3 py-1 bg-[#FFEDE8] text-[#A23E18] cursor-pointer"
-                    : "px-3 py-1 text-gray-500 cursor-pointer"
-                }
+                className={`rounded-full px-4 py-1.5 transition-colors ${
+                  ativo ? "bg-papel text-tijolo shadow-[0_1px_3px_rgba(42,36,32,0.15)]" : "text-texto-suave hover:text-carvao"
+                }`}
               >
-                {diasDoBotao[0].diaMes} - {diasDoBotao[2].diaMes}
+                <code>
+                  {diasDoBotao[0].diaMes} – {diasDoBotao[2].diaMes}
+                </code>
               </button>
             );
           })}
         </div>
       </div>
 
-      <div className="flex flex-row justify-between items-center mt-6 mb-3 font-mono text-xs text-[#A23E18]">
-        <div className="flex flex-row items-center gap-2">
-          <CalendarDays size={16} />
-          <p className="uppercase">
-            {semanaSelecionada === 0 ? "Este fim de semana" : "Próximo fim de semana"} •{" "}
-            {dias[0].mesAno}
-          </p>
-        </div>
-        <code className="bg-[#F1F1EE] text-gray-600 px-2 py-1">{diasAbertos} dias abertos</code>
-      </div>
-
-      {error && <p className="text-sm text-red-500 font-serif mb-3">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-4 rounded-lg bg-pessego px-3 py-2 text-sm text-tijolo-escuro">
+          {error}
+        </p>
+      )}
 
       {/* Lista com sexta, sábado e domingo */}
-      <div className="flex flex-col gap-3">
+      <div className="mt-6 flex flex-col gap-3">
         {dias.map((dia) => {
           const vagasDoDia = vagas[dia.data];
           const selecionado = diaSelecionado?.data === dia.data;
           // Sem número de vagas (ex: erro ao buscar), o dia também fica bloqueado
           const indisponivel = loading || dia.passou || vagasDoDia === undefined || vagasDoDia === 0;
 
-          let estiloDoCard = "border-[#C8C5CA]";
-          if (selecionado) estiloDoCard = "border-[#A23E18] bg-[#FFF1EC]";
-          if (indisponivel && !selecionado) estiloDoCard = "border-[#C8C5CA] opacity-50";
+          let estiloDoCard = "border-linha hover:border-pessego-forte";
+          if (selecionado) estiloDoCard = "border-tijolo bg-pessego/50";
+          if (indisponivel && !selecionado) estiloDoCard = "border-linha opacity-55";
 
           return (
-            <div
+            <button
               key={dia.data}
-              className={`flex flex-row items-center justify-between border p-3 transition-colors duration-200 ${estiloDoCard}`}
+              type="button"
+              disabled={indisponivel}
+              aria-pressed={selecionado}
+              onClick={() => onSelecionarDia(dia)}
+              className={`flex w-full items-center justify-between gap-4 rounded-xl border p-4 text-left transition-colors disabled:cursor-not-allowed ${estiloDoCard}`}
             >
-              <div className="flex flex-row items-center gap-4">
+              <div className="flex items-center gap-4">
                 <div
-                  className={
-                    selecionado
-                      ? "flex flex-col items-center w-12 py-1 bg-[#A23E18] text-white"
-                      : "flex flex-col items-center w-12 py-1 bg-[#F1F1EE]"
-                  }
+                  className={`flex w-14 shrink-0 flex-col items-center rounded-lg py-1.5 ${
+                    selecionado ? "bg-tijolo text-papel" : "bg-creme text-carvao"
+                  }`}
                 >
-                  <span className="font-mono text-xs">{dia.sigla}</span>
-                  <span className="font-coolvetica text-xl">{dia.diaDoMes}</span>
+                  <span className="text-xs">{dia.sigla}</span>
+                  <span className="text-2xl leading-none">{dia.diaDoMes}</span>
                 </div>
 
                 <div>
-                  <div className="flex flex-row items-center gap-2">
-                    <p className="font-coolvetica text-xl">{dia.nome}</p>
-                    <code className="text-sm text-gray-500">• {dia.diaDoMes} {dia.mes}</code>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-xl text-carvao">{dia.nome}</p>
                     {!dia.passou && vagasDoDia > 0 && vagasDoDia <= 5 && (
-                      <code className="bg-[#FFDBCF] text-[#A23E18] text-xs px-1">POUCAS VAGAS</code>
+                      <span className="rounded-full bg-pessego-forte px-2 py-0.5 text-xs text-tijolo-escuro">Poucas vagas</span>
                     )}
                   </div>
-                  <div className="flex flex-row items-center gap-2 text-sm text-gray-500 mt-1">
+                  <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-texto-suave">
                     <Clock size={14} />
                     <code>{dia.horario}</code>
-                    <code className="text-[#A23E18]">• {textoDasVagas(dia, vagasDoDia, loading, error)}</code>
-                  </div>
+                    <span className="text-tijolo">· {textoDasVagas(dia, vagasDoDia, loading, error)}</span>
+                  </p>
                 </div>
               </div>
 
               {selecionado ? (
-                <div className="flex flex-row items-center gap-3">
-                  <code className="text-xs text-[#A23E18]">ATIVO NO PAINEL</code>
-                  <Check size={28} className="bg-[#A23E18] text-white p-1 rounded" />
-                </div>
+                <Check size={28} className="shrink-0 rounded-full bg-tijolo p-1 text-papel" aria-hidden="true" />
               ) : (
-                <button
-                  disabled={indisponivel}
-                  onClick={() => onSelecionarDia(dia)}
-                  className="font-mono text-sm bg-[#F1F1EE] px-3 py-2 cursor-pointer disabled:cursor-not-allowed"
-                >
-                  Selecionar Dia
-                </button>
+                !indisponivel && <span className="shrink-0 text-sm text-tijolo">Escolher</span>
               )}
-            </div>
+            </button>
           );
         })}
       </div>
-
-      {/* Legenda */}
-      <div className="flex flex-row justify-between items-center mt-4 font-mono text-xs">
-        <div className="flex flex-row gap-4">
-          <span className="flex items-center gap-1">
-            <span className="w-3 h-3 bg-[#A23E18]"></span> Data Ativa
-          </span>
-          <span className="flex items-center gap-1 text-gray-500">
-            <span className="w-3 h-3 bg-[#F1F1EE]"></span> Disponível
-          </span>
-        </div>
-        <p>
-          Data Selecionada:{" "}
-          <span className="first-letter:uppercase inline-block">
-            {diaSelecionado ? formatarDataPorExtenso(diaSelecionado.data) : "nenhuma"}
-          </span>
-        </p>
-      </div>
-    </div>
+    </section>
   );
 };
 

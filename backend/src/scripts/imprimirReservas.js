@@ -1,7 +1,7 @@
 // Imprime todas as reservas confirmadas de um dia, uma folha por mesa.
 //
 // Uso: npm run imprimir:reservas -- 2024-10-18   (sem data = hoje)
-import 'dotenv/config';
+import '../config/env.js';
 import sequelize from '../database/init.js';
 import { imprimirReservasDoDia } from '../services/impressaoReservas.js';
 import { formatarDataISO } from '../utils/horarios.js';
