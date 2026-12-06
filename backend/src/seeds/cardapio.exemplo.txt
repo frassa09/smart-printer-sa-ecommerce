@@ -1,0 +1,11 @@
+# Exemplo de cardápio em TXT
+# Para usar: npm run seed:menu -- src/seeds/cardapio.exemplo.txt
+#
+# Formato (uma linha por prato, campos separados por |):
+# CATEGORIA | Título | Preço | Descrição | URL da foto (opcional)
+#
+# CATEGORIA: ENTRADA, PRATO_PRINCIPAL ou SOBREMESA
+
+ENTRADA | Bolinho de Mandioca com Carne Seca | 26,90 | Seis bolinhos crocantes recheados com carne seca desfiada.
+PRATO_PRINCIPAL | Moqueca de Peixe | 78,90 | Peixe branco no leite de coco e dendê, com arroz e pirão.
+SOBREMESA | Romeu e Julieta | 18,90 | Queijo minas fresco com goiabada cascão artesanal.

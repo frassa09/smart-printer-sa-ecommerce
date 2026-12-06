@@ -1,6 +1,6 @@
 // Imprime um cupom de exemplo para testar a impressora (ou o emulador).
 // Uso: npm run teste:impressora
-import 'dotenv/config';
+import '../config/env.js';
 import { imprimir, separador, colunas, formatarPreco } from '../services/impressora.js';
 
 const cupomDeTeste = [

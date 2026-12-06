@@ -2,6 +2,14 @@
 
 * **Base URL:** `http://localhost:3000`
 * **Autenticação:** Rotas protegidas exigem o header `Authorization: Bearer <token>`.
+* **Documentação interativa (Swagger):** `http://localhost:3000/docs` (JSON em `/docs.json`).
+* **Erros:** toda resposta de erro vem como `{ "error": "mensagem" }`. Em erros de validação, `error` traz a primeira mensagem e `details` traz as mensagens por campo.
+
+## 0. Primeira execução
+
+1. Copie `backend/.env.example` para `backend/.env` e preencha a `DATABASE_CONNECTION_STRING`.
+2. Rode `npm run dev` dentro de `backend`. Com o banco vazio, o servidor cadastra sozinho o cardápio (com fotos) e as mesas.
+3. Para trocar o cardápio por um arquivo TXT: `npm run seed:menu -- caminho/cardapio.txt` (formato em `backend/src/seeds/cardapio.exemplo.txt`).
 
 ---
 
@@ -20,8 +28,8 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `GET` | `/cardapio` | Público | — | `200` Array de `MenuItem` |
 | `GET` | `/cardapio/admin` | `ADMIN` ou `EMPLOYEE` ativo | — | `200` Array de `MenuItem` **incluindo os pausados** (`available: false`) |
-| `POST` | `/cardapio/admin` | `ADMIN` ou `EMPLOYEE` ativo | `{ "title": "string", "description": "string", "price": 49.90, "category": "ENTRADA \| PRATO_PRINCIPAL \| SOBREMESA", "available": true }` | `201` Prato criado<br>`400` Campos obrigatórios ausentes<br>`401` / `403` Não autorizado |
-| `PUT` | `/cardapio/admin/:id` | `ADMIN` ou `EMPLOYEE` ativo | `{ "title"?: "string", "description"?: "string", "price"?: 55.00, "category"?: "string", "available"?: false }` | `200` Prato atualizado<br>`404` Prato não encontrado |
+| `POST` | `/cardapio/admin` | `ADMIN` ou `EMPLOYEE` ativo | `{ "title": "string", "description": "string", "price": 49.90, "category": "ENTRADA \| PRATO_PRINCIPAL \| SOBREMESA", "imageUrl"?: "https://...", "available": true }` | `201` Prato criado<br>`400` Campos obrigatórios ausentes<br>`401` / `403` Não autorizado |
+| `PUT` | `/cardapio/admin/:id` | `ADMIN` ou `EMPLOYEE` ativo | `{ "title"?: "string", "description"?: "string", "price"?: 55.00, "category"?: "string", "imageUrl"?: "https://...", "available"?: false }` | `200` Prato atualizado<br>`404` Prato não encontrado |
 
 ---
 

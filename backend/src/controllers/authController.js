@@ -1,4 +1,4 @@
-import 'dotenv/config'
+import '../config/env.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.model.js';
