@@ -1,13 +1,6 @@
 import { useState, useEffect } from "react";
 import { Header } from "../../components/Header";
 import { api } from "../services/api";
-import { formatarMoeda } from "../utils/formatarMoeda";
-
-const NOMES_DAS_CATEGORIAS = {
-  ENTRADA: "Entrada",
-  PRATO_PRINCIPAL: "Prato principal",
-  SOBREMESA: "Sobremesa",
-};
 
 export const AdminCardapio = () => {
   const [items, setItems] = useState([]);
@@ -46,6 +39,7 @@ export const AdminCardapio = () => {
       await api.post("/cardapio/admin", {
         ...novoPrato,
         price: Number(novoPrato.price),
+        imageUrl: novoPrato.imageUrl || undefined,
       });
       setNovoPrato({
         title: "",
@@ -80,15 +74,15 @@ export const AdminCardapio = () => {
   };
 
   return (
-    <div className="flex flex-col min-h-screen w-full bg-creme">
+    <div className="flex flex-col min-h-screen w-full bg-[#fff7ff]">
       <Header />
-      <main className="mx-auto w-full max-w-7xl flex-1 px-6 pb-16 pt-8">
-        <h1 className="text-4xl mb-6">Gerenciar Cardápio</h1>
+      <main className="m-7">
+        <h1 className="font-['coolvetica'] text-4xl mb-6">Gerenciar Cardápio</h1>
 
         {/* Formulário de Criação */}
         <form
           onSubmit={handleCreate}
-          className="bg-papel p-4 rounded-lg shadow mb-8 flex flex-wrap gap-3 items-end"
+          className="bg-white p-4 rounded-lg shadow mb-8 flex flex-wrap gap-3 items-end"
         >
           <input
             type="text"
@@ -96,7 +90,7 @@ export const AdminCardapio = () => {
             required
             value={novoPrato.title}
             onChange={(e) => setNovoPrato({ ...novoPrato, title: e.target.value })}
-            className="border border-linha bg-papel p-2 rounded flex-1 min-w-50"
+            className="border p-2 rounded font-serif flex-1 min-w-50"
           />
           <input
             type="text"
@@ -105,21 +99,21 @@ export const AdminCardapio = () => {
             onChange={(e) =>
               setNovoPrato({ ...novoPrato, description: e.target.value })
             }
-            className="border border-linha bg-papel p-2 rounded flex-2 min-w-62.5"
+            className="border p-2 rounded font-serif flex-2 min-w-62.5"
           />
           <input
             type="url"
             placeholder="Link da foto (opcional)"
             value={novoPrato.imageUrl}
             onChange={(e) => setNovoPrato({ ...novoPrato, imageUrl: e.target.value })}
-            className="border border-linha p-2 rounded flex-2 min-w-62.5"
+            className="border p-2 rounded font-serif flex-2 min-w-62.5"
           />
           <select
             value={novoPrato.category}
             onChange={(e) =>
               setNovoPrato({ ...novoPrato, category: e.target.value })
             }
-            className="border border-linha bg-papel p-2 rounded"
+            className="border p-2 rounded font-serif"
           >
             <option value="ENTRADA">Entrada</option>
             <option value="PRATO_PRINCIPAL">Prato Principal</option>
@@ -132,11 +126,11 @@ export const AdminCardapio = () => {
             required
             value={novoPrato.price}
             onChange={(e) => setNovoPrato({ ...novoPrato, price: e.target.value })}
-            className="border border-linha bg-papel p-2 rounded w-32"
+            className="border p-2 rounded font-serif w-32"
           />
           <button
             type="submit"
-            className="bg-tijolo text-white px-4 py-2 rounded cursor-pointer hover:opacity-90"
+            className="bg-[#A23E18] text-white px-4 py-2 rounded font-['coolvetica'] cursor-pointer hover:opacity-90"
           >
             + Adicionar
           </button>
@@ -146,9 +140,9 @@ export const AdminCardapio = () => {
         {loading ? (
           <p className="font-['coolvetica']">Carregando...</p>
         ) : (
-          <div className="bg-papel shadow rounded-lg overflow-hidden">
+          <div className="bg-white shadow rounded-lg overflow-hidden">
             <table className="w-full text-left border-collapse">
-              <thead className="bg-carvao text-white">
+              <thead className="bg-[#303033] text-white font-['coolvetica']">
                 <tr>
                   <th className="p-3">Prato</th>
                   <th className="p-3">Categoria</th>
@@ -157,20 +151,11 @@ export const AdminCardapio = () => {
                   <th className="p-3">Ações</th>
                 </tr>
               </thead>
-              <tbody className="text-sm divide-y divide-linha">
+              <tbody className="font-serif text-sm divide-y">
                 {items.map((item) => (
                   <tr key={item.id}>
-                    <td className="p-3">
-                      <div className="flex items-center gap-3">
-                        {item.imageUrl ? (
-                          <img src={item.imageUrl} alt="" className="h-10 w-14 rounded object-cover" loading="lazy" />
-                        ) : (
-                          <span className="h-10 w-14 rounded bg-pessego" aria-hidden="true" />
-                        )}
-                        <span className="text-carvao">{item.title}</span>
-                      </div>
-                    </td>
-                    <td className="p-3">{NOMES_DAS_CATEGORIAS[item.category] ?? item.category}</td>
+                    <td className="p-3 font-bold">{item.title}</td>
+                    <td className="p-3">{item.category}</td>
                     <td className="p-3">
                       {editingId === item.id ? (
                         <div className="flex items-center gap-1">
@@ -195,7 +180,7 @@ export const AdminCardapio = () => {
                           </button>
                         </div>
                       ) : (
-                        <code>{formatarMoeda(item.price)}</code>
+                        <span>R$ {Number(item.price).toFixed(2)}</span>
                       )}
                     </td>
                     <td className="p-3">
@@ -211,7 +196,7 @@ export const AdminCardapio = () => {
                           setEditingId(item.id);
                           setEditPrice(item.price);
                         }}
-                        className="bg-carvao text-white px-3 py-1 rounded text-xs cursor-pointer"
+                        className="bg-[#303033] text-white px-3 py-1 rounded text-xs cursor-pointer"
                       >
                         Editar Preço
                       </button>

@@ -2,89 +2,19 @@
 
 @font-face {
   font-family: "Coolvetica";
-  src: url("/fonts/coolvetica/Coolvetica-Rg.otf") format("opentype");
-  font-display: swap;
+  src: url("/fonts/coolvetica/Coolvetica-Rg.otf");
 }
 
 @theme {
-  /* Uma fonte só no site inteiro (issues #71 e #73) */
-  --font-sans: "Coolvetica", "Liberation Sans", Arial, sans-serif;
-  --font-coolvetica: "Coolvetica", "Liberation Sans", Arial, sans-serif;
-
-  /* Paleta do restaurante: tijolo, pêssego e creme */
-  --color-creme: #fbf5ec;
-  --color-papel: #fffdf9;
-  --color-pessego: #ffede8;
-  --color-pessego-forte: #ffdbcf;
-  --color-laranja: #e46f45;
-  --color-tijolo: #a23e18;
-  --color-tijolo-escuro: #7e2e10;
-  --color-carvao: #2a2420;
-  --color-texto-suave: #6e5f55;
-  --color-linha: #e6dacb;
-  --color-oliva: #4f6b3a;
-
-  --animate-fade-in: fade-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-fade-in: fade-in 1s ease-out forwards;
+  --font-coolvetica: "Coolvetica";
 }
 
 @keyframes fade-in {
-  from {
+  0% {
     opacity: 0;
-    transform: translateY(4px);
   }
-  to {
+  100% {
     opacity: 1;
-    transform: none;
-  }
-}
-
-@layer base {
-  html {
-    background: var(--color-creme);
-    color: var(--color-carvao);
-    -webkit-font-smoothing: antialiased;
-    scrollbar-color: var(--color-linha) transparent;
-  }
-
-  /* Preços e quantidades com números alinhados, na mesma fonte do resto */
-  code {
-    font-family: inherit;
-    font-variant-numeric: tabular-nums;
-  }
-
-  ::selection {
-    background: var(--color-pessego-forte);
-    color: var(--color-tijolo-escuro);
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--color-tijolo);
-    outline-offset: 2px;
-  }
-
-  /* Mãozinha do mouse em tudo que é clicável (issues #42, #47 e #60) */
-  button:not(:disabled),
-  [role="button"],
-  select,
-  summary {
-    cursor: pointer;
-  }
-
-  input,
-  textarea {
-    caret-color: var(--color-tijolo);
-  }
-
-  a {
-    text-underline-offset: 3px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
   }
 }
