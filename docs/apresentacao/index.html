@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restaurante Legal — Manutenção de Sistemas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --carvao: #2a2420;
+  --creme: #fbf5ec;
+  --papel: #fffdf9;
+  --tijolo: #a23e18;
+  --pessego: #ffede8;
+  --linha: #e6dacb;
+  --suave: #6e5f55;
+  --suave-escuro: #d9cbbd;
+}
+
+section {
+  padding: 128px;
+  background: var(--creme);
+  color: var(--carvao);
+  font-family: 'Inter', Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+section.escuro { background: var(--carvao); color: var(--creme); }
+section.tijolo { background: var(--tijolo); color: var(--papel); }
+
+h1, h2, h3 { font-family: 'Space Grotesk', Arial, sans-serif; margin: 0; font-weight: 700; letter-spacing: -0.02em; }
+h1 { font-size: 120px; line-height: 1.02; }
+h2 { font-size: 72px; line-height: 1.05; }
+h3 { font-size: 44px; line-height: 1.1; font-weight: 600; }
+p { margin: 0; font-size: 32px; line-height: 1.4; }
+
+.sub { font-size: 44px; line-height: 1.25; color: var(--suave); margin-top: 32px; max-width: 1400px; }
+.escuro .sub { color: var(--suave-escuro); }
+.texto { color: var(--suave); }
+.escuro .texto { color: var(--suave-escuro); }
+.mini { font-size: 24px; line-height: 1.4; }
+.tag { font-size: 24px; font-weight: 600; color: var(--tijolo); }
+.escuro .tag { color: #f4a98a; }
+
+/* Rodapé fixo */
+section.com-rodape { padding: 128px 128px 160px; }
+.rodape { position: absolute; left: 128px; bottom: 64px; width: 1664px; font-size: 24px; color: var(--suave); }
+.escuro .rodape { color: var(--suave-escuro); }
+
+/* Capa */
+.capa { justify-content: flex-end; }
+.capa .marca { position: absolute; left: 128px; top: 128px; width: 1200px; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 32px; font-weight: 600; color: #f4a98a; }
+
+/* Cartões em linha */
+.cartoes { display: flex; gap: 32px; margin-top: 64px; }
+.cartao { flex: 1; background: var(--papel); border: 2px solid var(--linha); border-radius: 24px; padding: 40px; display: flex; flex-direction: column; gap: 16px; }
+.cartao .num { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 44px; font-weight: 700; color: var(--tijolo); }
+.stack { display: flex; gap: 24px; margin-top: auto; }
+.stack p { flex: 1; font-size: 24px; color: var(--suave); border-top: 2px solid var(--linha); padding-top: 20px; }
+.stack b { color: var(--carvao); }
+
+/* Número grande */
+.numero-grande { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 360px; font-weight: 700; line-height: 0.9; letter-spacing: -0.04em; }
+.ponto { flex-direction: row; align-items: center; gap: 96px; }
+.ponto .lado { display: flex; flex-direction: column; gap: 32px; max-width: 900px; }
+.ponto .lado p { color: var(--pessego); }
+
+/* Grade dos 4 tipos */
+.grade4 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 64px; }
+.tipo { border: 2px solid #4a403a; border-radius: 24px; padding: 40px; display: flex; flex-direction: column; gap: 12px; }
+.tipo h3 { color: #f4a98a; }
+
+/* Slides de cada tipo */
+.cabeca { display: flex; flex-direction: column; gap: 16px; }
+.cabeca .def { font-size: 32px; color: var(--suave); max-width: 1500px; }
+.linhas { display: flex; flex-direction: column; margin-top: 48px; }
+.linha { display: flex; align-items: baseline; gap: 32px; padding: 22px 0; border-top: 2px solid var(--linha); }
+.linha .issue { width: 200px; flex-shrink: 0; font-size: 24px; font-weight: 600; color: var(--tijolo); }
+.linha .prob { width: 620px; flex-shrink: 0; font-size: 32px; font-weight: 600; }
+.linha .sol { flex: 1; font-size: 32px; color: var(--suave); }
+.dupla { display: flex; gap: 64px; align-items: flex-start; }
+.dupla .linhas { flex: 1; }
+.dupla .linha .prob { width: 440px; }
+.dupla figure { margin: 48px 0 0; width: 560px; flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; }
+.dupla figure img { width: 560px; height: 300px; object-fit: contain; background: #1e1e1e; border-radius: 16px; }
+
+/* Perfectiva: mosaico */
+.mosaico { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 56px; }
+.peca { background: var(--papel); border: 2px solid var(--linha); border-radius: 20px; padding: 28px 32px; display: flex; flex-direction: column; gap: 8px; }
+.peca p { font-size: 32px; font-weight: 600; line-height: 1.25; }
+
+/* Antes e depois */
+.comparacao { display: flex; gap: 48px; margin-top: 48px; }
+.comparacao figure { flex: 1; margin: 0; display: flex; flex-direction: column; gap: 16px; }
+.comparacao img { width: 808px; height: 500px; object-fit: cover; object-position: top; border-radius: 20px; border: 2px solid var(--linha); }
+.comparacao .rotulo { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 32px; font-weight: 700; }
+.comparacao .rotulo.novo { color: var(--tijolo); }
+
+/* Fluxo */
+.fluxo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px 32px; margin-top: 72px; }
+.passo { background: var(--papel); border: 2px solid var(--linha); border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 10px; }
+.passo .n { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 24px; font-weight: 700; color: var(--tijolo); }
+.passo h3 { font-size: 40px; }
+.passo.fim { background: var(--tijolo); border-color: var(--tijolo); color: var(--papel); }
+.passo.fim .n { color: var(--pessego); }
+.passo.fim .texto { color: var(--pessego); }
+
+/* Resultado */
+.numeros { display: flex; gap: 32px; margin-top: 72px; }
+.numeros > div { flex: 1; border-top: 3px solid #f4a98a; padding-top: 24px; display: flex; flex-direction: column; gap: 8px; }
+.numeros .valor { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 96px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
+.fecho { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; }
+.fecho h2 { color: #f4a98a; }
+
+/* Entrada suave */
+@keyframes subir { from { opacity: 0; transform: translateY(24px); } }
+.linha, .peca, .tipo, .passo, .cartao, .numeros > div { animation: subir 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.linha:nth-child(2), .peca:nth-child(2), .tipo:nth-child(2), .passo:nth-child(2), .cartao:nth-child(2), .numeros > div:nth-child(2) { animation-delay: 0.08s; }
+.linha:nth-child(3), .peca:nth-child(3), .tipo:nth-child(3), .passo:nth-child(3), .cartao:nth-child(3), .numeros > div:nth-child(3) { animation-delay: 0.16s; }
+.linha:nth-child(4), .peca:nth-child(4), .tipo:nth-child(4), .passo:nth-child(4), .numeros > div:nth-child(4) { animation-delay: 0.24s; }
+.linha:nth-child(5), .peca:nth-child(5), .passo:nth-child(5) { animation-delay: 0.32s; }
+.peca:nth-child(6), .passo:nth-child(6) { animation-delay: 0.4s; }
+.peca:nth-child(7), .passo:nth-child(7) { animation-delay: 0.48s; }
+.peca:nth-child(8), .passo:nth-child(8) { animation-delay: 0.56s; }
+.peca:nth-child(9) { animation-delay: 0.64s; }
+
+/* Visualizador */
+html, body { margin: 0; height: 100%; background: #111; overflow: hidden; }
+#palco { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center; }
+#palco > section { position: absolute; inset: 0; box-sizing: border-box; overflow: hidden; display: none; }
+#palco > section.atual { display: flex; }
+aside { display: none; }
+#contador { position: fixed; right: 16px; bottom: 12px; font: 14px Inter, sans-serif; color: #999; }
+@media print {
+  @page { size: 1920px 1080px; margin: 0; }
+  html, body { height: auto; overflow: visible; background: none; }
+  #palco { position: static; transform: none !important; height: auto; }
+  #palco > section { position: relative; display: flex !important; width: 1920px; height: 1080px; break-after: page; }
+  #palco > section * { animation: none !important; }
+  #contador { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="palco">
+<section id="cover" class="escuro capa com-rodape">
+<p class="marca">Manutenção de Sistemas</p>
+<h1>Restaurante Legal</h1>
+<p class="sub">Como tratei as issues de um sistema real usando os 4 tipos de manutenção</p>
+<p class="rodape">[Seu nome] · [Nome do curso] · dezembro de 2026</p>
+<aside>Apresentar rapidamente: o projeto é um site de restaurante, e a ideia aqui é mostrar como as issues abertas pelos usuários foram resolvidas usando os conceitos da matéria.</aside>
+</section>
+
+<section id="projeto">
+<p class="tag">O projeto</p>
+<h2>Um site de restaurante com reservas e pedido antecipado</h2>
+<div class="cartoes">
+<div class="cartao"><p class="num">01</p><h3>Reservas</h3><p class="texto">Mesas para sexta, sábado e domingo, escolhidas num calendário.</p></div>
+<div class="cartao"><p class="num">02</p><h3>Cardápio antecipado</h3><p class="texto">O cliente já deixa o pedido pronto junto com a reserva.</p></div>
+<div class="cartao"><p class="num">03</p><h3>Impressão na cozinha</h3><p class="texto">O pedido sai numa impressora térmica ligada a um ESP32.</p></div>
+</div>
+<div class="stack">
+<p><b>Frontend</b><br>React · Vite · Tailwind</p>
+<p><b>Backend</b><br>Node · Express · Sequelize</p>
+<p><b>Banco</b><br>Postgres (Neon)</p>
+</div>
+<aside>Explicar o projeto em 30 segundos: o cliente reserva a mesa, escolhe os pratos antes, e o pedido chega impresso na cozinha.</aside>
+</section>
+
+<section id="ponto-partida" class="tijolo ponto">
+<p class="numero-grande">67</p>
+<div class="lado">
+<h2>issues abertas no GitHub</h2>
+<p>Bugs, pedidos de melhoria e reclamações de quem testou o sistema.</p>
+<p>Muitas eram repetidas: agrupando, viraram cerca de 15 problemas reais.</p>
+</div>
+<aside>Esse foi o ponto de partida. O primeiro passo foi a triagem: ler tudo, juntar as duplicadas e classificar cada problema por tipo de manutenção.</aside>
+</section>
+
+<section id="tipos" class="escuro">
+<p class="tag">O que vimos na matéria</p>
+<h2>Os 4 tipos de manutenção</h2>
+<div class="grade4">
+<div class="tipo"><h3>Corretiva</h3><p class="texto">Corrige defeitos: algo que deveria funcionar e não funciona.</p></div>
+<div class="tipo"><h3>Adaptativa</h3><p class="texto">Ajusta o sistema a mudanças no ambiente: bibliotecas, servidores, dispositivos.</p></div>
+<div class="tipo"><h3>Perfectiva</h3><p class="texto">Melhora o que já existe e adiciona funções pedidas pelos usuários.</p></div>
+<div class="tipo"><h3>Preventiva</h3><p class="texto">Evita problemas futuros e facilita a manutenção.</p></div>
+</div>
+<aside>Relembrar rapidamente os 4 tipos. Nos próximos slides, cada um aparece com exemplos reais das issues.</aside>
+</section>
+
+<section id="corretiva">
+<div class="cabeca">
+<p class="tag">Tipo 1</p>
+<h2>Corretiva</h2>
+<p class="def">Coisas que estavam quebradas.</p>
+</div>
+<div class="dupla">
+<div class="linhas">
+<div class="linha"><p class="issue">#63</p><p class="prob">Backend não iniciava</p><p class="sol">Sempre carrega o backend/.env</p></div>
+<div class="linha"><p class="issue">#66</p><p class="prob">Cardápio vazio</p><p class="sol">Seed automático</p></div>
+<div class="linha"><p class="issue">#28</p><p class="prob">Preço “R$ 116,6999…”</p><p class="sol">Soma em centavos</p></div>
+<div class="linha"><p class="issue">API</p><p class="prob">Erro no cardápio virava lista vazia</p><p class="sol">Devolve o erro com mensagem</p></div>
+</div>
+<figure>
+<img src="img/erro-backend.png" alt="Erro do Sequelize ao iniciar o backend">
+<p class="mini texto">Issue #63: o erro que impedia o backend de subir</p>
+</figure>
+</div>
+<aside>O caso do preço é bom de comentar: somar valores em ponto flutuante gera 116,6999. A correção foi somar em centavos (inteiros) e formatar só na hora de mostrar.</aside>
+</section>
+
+<section id="adaptativa">
+<div class="cabeca">
+<p class="tag">Tipo 2</p>
+<h2>Adaptativa</h2>
+<p class="def">O ambiente mudou e o sistema precisou acompanhar.</p>
+</div>
+<div class="linhas">
+<div class="linha"><p class="issue">Biblioteca</p><p class="prob">Zod 4 mudou a API</p><p class="sol">Schemas de validação reescritos na sintaxe nova</p></div>
+<div class="linha"><p class="issue">#77</p><p class="prob">Banco Neon exige SSL</p><p class="sol">SSL ligado automaticamente na conexão</p></div>
+<div class="linha"><p class="issue">#63</p><p class="prob">Bun no Linux, rodando de dentro de src</p><p class="sol">O .env é encontrado a partir de qualquer pasta</p></div>
+</div>
+<aside>Nenhum desses era um bug no código original: o que mudou foi o ambiente, como versão de biblioteca, banco na nuvem e sistema operacional.</aside>
+</section>
+
+<section id="perfectiva">
+<div class="cabeca">
+<p class="tag">Tipo 3</p>
+<h2>Perfectiva</h2>
+<p class="def">Funcionava, mas os usuários pediram melhorias. O visual do site foi mantido: a melhoria foi no conteúdo do cardápio.</p>
+</div>
+<div class="mosaico">
+<div class="peca"><p>Fotos nos 21 pratos</p><p class="mini texto">#36 #43 #46 #49 #59</p></div>
+<div class="peca"><p>5 pratos novos</p><p class="mini texto">#45</p></div>
+<div class="peca"><p>Cardápio via arquivo TXT</p><p class="mini texto">#68</p></div>
+<div class="peca"><p>Campo de foto no admin</p><p class="mini texto">Cadastro de pratos</p></div>
+<div class="peca"><p>Preço em R$ com vírgula</p><p class="mini texto">Cardápio e carrinho</p></div>
+<div class="peca"><p>Documentação da API</p><p class="mini texto">#10</p></div>
+</div>
+<aside>As melhorias ficaram no conteúdo e nos dados: fotos, pratos novos e um jeito mais fácil de cadastrar o cardápio. O layout e as cores do site continuaram os mesmos.</aside>
+</section>
+
+<section id="antes-depois">
+<p class="tag">Perfectiva na prática</p>
+<h2>O cardápio, antes e depois</h2>
+<div class="comparacao">
+<figure>
+<img src="img/cardapio-antes.png" alt="Cardápio antes: tela branca, sem fotos">
+<p class="rotulo">Antes</p>
+</figure>
+<figure>
+<img src="img/cardapio-depois.png" alt="Cardápio depois: mesmo layout, agora com fotos dos pratos">
+<p class="rotulo novo">Depois</p>
+</figure>
+</div>
+<aside>O layout é o mesmo: a diferença são as fotos nos pratos e o preço formatado em reais.</aside>
+</section>
+
+<section id="preventiva">
+<div class="cabeca">
+<p class="tag">Tipo 4</p>
+<h2>Preventiva</h2>
+<p class="def">Coisas que ninguém viu quebrar, mas que evitam o próximo problema.</p>
+</div>
+<div class="linhas">
+<div class="linha"><p class="issue">#1</p><p class="prob">Tratamento global de erros</p><p class="sol">Um erro inesperado não derruba mais o servidor</p></div>
+<div class="linha"><p class="issue">#10</p><p class="prob">Documentação da API</p><p class="sol">Swagger em /docs com todos os endpoints</p></div>
+<div class="linha"><p class="issue">#77</p><p class="prob">Mensagens de configuração</p><p class="sol">Avisa na hora se falta variável ou o banco não conecta</p></div>
+<div class="linha"><p class="issue">#50 #76</p><p class="prob">Validação explica o erro</p><p class="sol">A API diz qual campo está errado</p></div>
+<div class="linha"><p class="issue">Processo</p><p class="prob">Testes antes do merge</p><p class="sol">Tudo testado num banco temporário isolado</p></div>
+</div>
+<aside>A preventiva é a menos visível. A documentação e as mensagens claras ajudam o próximo desenvolvedor, que pode ser eu mesmo daqui a alguns meses.</aside>
+</section>
+
+<section id="fluxo">
+<p class="tag">Como o trabalho foi organizado</p>
+<h2>O fluxo no GitHub</h2>
+<div class="fluxo">
+<div class="passo"><p class="n">1</p><h3>Issue</h3><p class="mini texto">O problema é registrado</p></div>
+<div class="passo"><p class="n">2</p><h3>Triagem</h3><p class="mini texto">Juntar duplicadas e classificar o tipo</p></div>
+<div class="passo"><p class="n">3</p><h3>Branch</h3><p class="mini texto">Trabalho separado da main</p></div>
+<div class="passo"><p class="n">4</p><h3>Correção</h3><p class="mini texto">Código alterado</p></div>
+<div class="passo"><p class="n">5</p><h3>Teste</h3><p class="mini texto">Rodar e conferir no navegador</p></div>
+<div class="passo"><p class="n">6</p><h3>Pull Request</h3><p class="mini texto">Lista do que mudou e por quê</p></div>
+<div class="passo"><p class="n">7</p><h3>Merge</h3><p class="mini texto">Entra na main</p></div>
+<div class="passo fim"><p class="n">8</p><h3>Issue fechada</h3><p class="mini texto">Automaticamente, pelo “Closes #”</p></div>
+</div>
+<aside>Ponto interessante: o PR tinha "Closes #N" para cada issue, então o GitHub fechou todas sozinho no momento do merge.</aside>
+</section>
+
+<section id="resultado" class="escuro">
+<p class="tag">Resultado</p>
+<h2>O que mudou</h2>
+<div class="numeros">
+<div><p class="valor">4</p><p class="texto">tipos de manutenção aplicados</p></div>
+<div><p class="valor">21</p><p class="texto">pratos com foto</p></div>
+<div><p class="valor">5</p><p class="texto">pratos novos no cardápio</p></div>
+<div><p class="valor">2</p><p class="texto">pull requests (#79 e #80)</p></div>
+</div>
+<div class="fecho">
+<p class="texto">O visual do site foi mantido · fica para a próxima: #9, reimpressão manual</p>
+<h2>Obrigado! Perguntas?</h2>
+</div>
+<aside>O segundo PR (#80) desfez as mudanças de visual do primeiro e manteve só as fotos: um exemplo de controlar o escopo da manutenção. A #9 depende do hardware ESP32 e ficou para uma próxima versão.</aside>
+</section>
+
+</div>
+<p id="contador"></p>
+<script>
+const slides = [...document.querySelectorAll('#palco > section')];
+const palco = document.getElementById('palco');
+let i = Math.max(0, slides.findIndex(s => '#' + s.id === location.hash));
+function mostrar(n) {
+  i = Math.min(Math.max(n, 0), slides.length - 1);
+  slides.forEach((s, k) => s.classList.toggle('atual', k === i));
+  document.getElementById('contador').textContent = (i + 1) + ' / ' + slides.length + '  ·  setas para navegar';
+  history.replaceState(null, '', '#' + slides[i].id);
+}
+function ajustar() {
+  const e = Math.min(innerWidth / 1920, innerHeight / 1080);
+  palco.style.transform = 'translate(-50%, -50%) scale(' + e + ')';
+}
+addEventListener('resize', ajustar);
+addEventListener('keydown', ev => {
+  if (['ArrowRight', 'PageDown', ' '].includes(ev.key)) mostrar(i + 1);
+  if (['ArrowLeft', 'PageUp'].includes(ev.key)) mostrar(i - 1);
+  if (ev.key === 'Home') mostrar(0);
+  if (ev.key === 'End') mostrar(slides.length - 1);
+});
+addEventListener('click', ev => mostrar(ev.clientX > innerWidth / 2 ? i + 1 : i - 1));
+ajustar(); mostrar(i);
+</script>
+</body>
+</html>
